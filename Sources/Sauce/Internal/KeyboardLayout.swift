@@ -28,8 +28,8 @@ internal final class KeyboardLayout {
         self.distributedNotificationCenter = distributedNotificationCenter
         self.notificationCenter = notificationCenter
         self.modifierTransformer = modifierTransformer
-        self.currentKeyboardLayoutInputSource = InputSource(source: TISCopyCurrentKeyboardLayoutInputSource().takeUnretainedValue())
-        self.currentASCIICapableInputSource = InputSource(source: TISCopyCurrentASCIICapableKeyboardInputSource().takeUnretainedValue())
+        self.currentKeyboardLayoutInputSource = InputSource(source: TISCopyCurrentKeyboardLayoutInputSource().takeRetainedValue())
+        self.currentASCIICapableInputSource = InputSource(source: TISCopyCurrentASCIICapableKeyboardInputSource().takeRetainedValue())
         mappingInputSources()
         mappingKeyCodes(with: currentKeyboardLayoutInputSource)
         observeNotifications()
@@ -102,8 +102,8 @@ internal extension KeyboardLayout {
     }
 
     @objc func selectedKeyboardInputSourceChanged() {
-        let source = InputSource(source: TISCopyCurrentKeyboardLayoutInputSource().takeUnretainedValue())
-        self.currentASCIICapableInputSource = InputSource(source: TISCopyCurrentASCIICapableKeyboardInputSource().takeUnretainedValue())
+        let source = InputSource(source: TISCopyCurrentKeyboardLayoutInputSource().takeRetainedValue())
+        self.currentASCIICapableInputSource = InputSource(source: TISCopyCurrentASCIICapableKeyboardInputSource().takeRetainedValue())
         guard source != currentKeyboardLayoutInputSource else { return }
         let previousKeyboardLayoutInputSource = currentKeyboardLayoutInputSource
         self.currentKeyboardLayoutInputSource = source
@@ -135,7 +135,7 @@ internal extension KeyboardLayout {
 // MARK: - Layouts
 private extension KeyboardLayout {
     func mappingInputSources() {
-        guard let sources = TISCreateInputSourceList([:] as CFDictionary, false).takeUnretainedValue() as? [TISInputSource] else { return }
+        guard let sources = TISCreateInputSourceList([:] as CFDictionary, false).takeRetainedValue() as? [TISInputSource] else { return }
         inputSources = sources.map { InputSource(source: $0) }
         inputSources.forEach { mappingKeyCodes(with: $0) }
     }
